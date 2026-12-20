@@ -20,16 +20,17 @@ class AlarmReceiver : BroadcastReceiver() {
             // Android refused to start the foreground service (possible if the exact-alarm
             // permission is off). If the timer is due, stop playback without the fade.
             Log.w("AlarmReceiver", "Couldn't start the timer service", e)
-            if (System.currentTimeMillis() >= timer.endAt) stopWithoutService(context, store)
+            if (System.currentTimeMillis() >= timer.endAt) stopWithoutService(context, store, timer)
         }
     }
 
-    private fun stopWithoutService(context: Context, store: TimerStore) {
+    private fun stopWithoutService(context: Context, store: TimerStore, timer: TimerState.Running) {
         PlaybackStopper.sendPauseKey(context.getSystemService(AudioManager::class.java))
         if (store.settings.value.lockEnabled && !LockAccessibilityService.lockScreen()) {
             Notifications.showLockFailed(context)
         }
         store.setTimer(TimerState.Idle)
+        SleepTracker.onTimerEnded(context, timer)
         Alarms.cancel(context)
         Notifications.cancelTimer(context)
     }

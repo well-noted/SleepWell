@@ -8,6 +8,13 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Optional features: the wake-up alarm vibrates, and alarms are re-booked after a reboot. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Optional: shows the companion over other apps while a timer runs or you sleep. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Lets the ringing wake-up alarm appear over the lock screen. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".SleepWellApp"
@@ -36,9 +43,55 @@
                 android:value="Sleep timer: counts down with the screen off, then fades out and pauses media playback and optionally locks the screen." />
         </service>
 
+        <!-- Shares exported sleep history through the system share sheet. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <receiver
             android:name=".service.AlarmReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".service.WakeAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".service.UpcomingAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".service.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".service.SleepTrackingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Optional sleep tracking: while a sleep session is open, counts the times the phone is unlocked and shows an ongoing notification." />
+        </service>
+
+        <service
+            android:name=".service.WakeAlarmService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Optional wake-up alarm: plays the chosen alarm tone until the user dismisses or snoozes it." />
+        </service>
 
         <!-- Used only to lock the screen when the timer ends. Receives no events, reads no window content. -->
         <service

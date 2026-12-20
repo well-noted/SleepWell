@@ -139,6 +139,7 @@ class SleepTimerService : Service() {
 
     private fun finish() {
         finishing = true
+        val finished = timer
         handler.removeCallbacksAndMessages(null)
         Alarms.cancel(this)
         val restoreTo = store.preFadeVolume
@@ -152,6 +153,7 @@ class SleepTimerService : Service() {
             if (!stopped) Log.w(TAG, "Playback still active after pause attempts")
             lockIfWanted()
             store.setTimer(TimerState.Idle)
+            SleepTracker.onTimerEnded(this, finished)
             shutDown()
         }
     }

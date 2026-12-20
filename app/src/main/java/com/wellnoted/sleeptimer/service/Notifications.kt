@@ -14,6 +14,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.wellnoted.sleeptimer.R
+import com.wellnoted.sleeptimer.data.SleepStore
+import com.wellnoted.sleeptimer.sleep.AlarmEntry
 import com.wellnoted.sleeptimer.timer.TimerState
 import com.wellnoted.sleeptimer.ui.MainActivity
 import java.util.Date
@@ -21,9 +23,16 @@ import java.util.Date
 object Notifications {
     const val TIMER_ID = 1
     private const val LOCK_FAILED_ID = 2
+    const val TRACKING_ID = 3
+    const val WAKE_ID = 4
+    private const val WAKE_FALLBACK_ID = 5
+    private const val UPCOMING_ID = 6
 
     private const val CHANNEL_TIMER = "timer"
     private const val CHANNEL_ALERTS = "alerts"
+    private const val CHANNEL_TRACKING = "tracking"
+    private const val CHANNEL_WAKE = "wake"
+    private const val CHANNEL_UPCOMING = "upcoming"
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -44,7 +53,152 @@ object Notifications {
                 enableVibration(false)
             },
         )
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_TRACKING, context.getString(R.string.channel_tracking), NotificationManager.IMPORTANCE_LOW).apply {
+                description = context.getString(R.string.channel_tracking_description)
+                setShowBadge(false)
+                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+            },
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_UPCOMING, context.getString(R.string.channel_upcoming), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = context.getString(R.string.channel_upcoming_description)
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            },
+        )
+        // The alarm service plays the tone itself (on the alarm stream), so the channel stays silent.
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_WAKE, context.getString(R.string.channel_wake), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = context.getString(R.string.channel_wake_description)
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            },
+        )
     }
+
+    /** Shown while a sleep session is open. [startedAt] is null only for the placeholder shown while stopping. */
+    fun tracking(context: Context, startedAt: Long?): Notification {
+        val title = if (startedAt != null) {
+            context.getString(
+                R.string.tracking_asleep_for,
+                com.wellnoted.sleeptimer.sleep.SleepMath.formatDuration(maxOf(0L, System.currentTimeMillis() - startedAt)),
+            )
+        } else {
+            context.getString(R.string.tracking_title)
+        }
+        val builder = NotificationCompat.Builder(context, CHANNEL_TRACKING)
+            .setSmallIcon(R.drawable.ic_stat_moon)
+            .setContentTitle(title)
+            .setContentText(context.getString(R.string.tracking_text))
+            .setContentIntent(openApp(context))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            // The lock screen shows the counter too (private visibility would otherwise hide it).
+            .setPublicVersion(
+                NotificationCompat.Builder(context, CHANNEL_TRACKING)
+                    .setSmallIcon(R.drawable.ic_stat_moon)
+                    .setContentTitle(title)
+                    .apply { if (startedAt != null) setWhen(startedAt).setShowWhen(true).setUsesChronometer(true) }
+                    .build(),
+            )
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        if (startedAt != null) {
+            builder.setWhen(startedAt).setShowWhen(true).setUsesChronometer(true)
+                .addAction(
+                    0,
+                    context.getString(R.string.action_im_up),
+                    PendingIntent.getService(
+                        context,
+                        3,
+                        Intent(context, SleepTrackingService::class.java).setAction(SleepTrackingService.ACTION_WAKE),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                    ),
+                )
+        }
+        return builder.build()
+    }
+
+    /** "Alarm at 7:00 in 10 minutes", with Skip, and "I'm up" while a sleep session is open. */
+    fun showUpcoming(context: Context, entry: AlarmEntry, trigger: Long) {
+        if (!canPost(context)) return
+        val at = DateFormat.getTimeFormat(context).format(Date(trigger))
+        val sleeping = SleepStore.get(context).active != null
+        val builder = NotificationCompat.Builder(context, CHANNEL_UPCOMING)
+            .setSmallIcon(R.drawable.ic_stat_moon)
+            .setContentTitle(context.getString(R.string.upcoming_title, at))
+            .setContentText(entry.label.ifBlank { context.getString(R.string.upcoming_text) })
+            .setContentIntent(openApp(context))
+            .setWhen(trigger)
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setTimeoutAfter(maxOf(1_000L, trigger - System.currentTimeMillis()))
+            .addAction(0, context.getString(R.string.action_skip_alarm), upcomingAction(context, UpcomingAlarmReceiver.ACTION_SKIP, entry.id, trigger, 10))
+        if (sleeping) {
+            builder.addAction(0, context.getString(R.string.action_im_up_skip), upcomingAction(context, UpcomingAlarmReceiver.ACTION_IM_UP, entry.id, trigger, 11))
+        }
+        @Suppress("MissingPermission")
+        NotificationManagerCompat.from(context).notify(UPCOMING_ID, builder.build())
+    }
+
+    fun cancelUpcoming(context: Context) {
+        NotificationManagerCompat.from(context).cancel(UPCOMING_ID)
+    }
+
+    private fun upcomingAction(context: Context, action: String, alarmId: Long, trigger: Long, requestCode: Int): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            Intent(context, UpcomingAlarmReceiver::class.java)
+                .setAction(action)
+                .putExtra(WakeAlarm.EXTRA_ALARM_ID, alarmId)
+                .putExtra(WakeAlarm.EXTRA_TRIGGER, trigger),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    fun cancelTracking(context: Context) {
+        NotificationManagerCompat.from(context).cancel(TRACKING_ID)
+    }
+
+    /** The ringing alarm, with snooze and dismiss. */
+    fun wakeAlarm(context: Context): Notification =
+        NotificationCompat.Builder(context, CHANNEL_WAKE)
+            .setSmallIcon(R.drawable.ic_stat_moon)
+            .setContentTitle(context.getString(R.string.wake_title))
+            .setContentText(context.getString(R.string.wake_text))
+            .setContentIntent(openApp(context))
+            .setFullScreenIntent(openApp(context), true)
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .addAction(0, context.getString(R.string.action_snooze), wakeIntent(context, WakeAlarmService.ACTION_SNOOZE, 4))
+            .addAction(0, context.getString(R.string.action_dismiss), wakeIntent(context, WakeAlarmService.ACTION_DISMISS, 5))
+            .build()
+
+    /** If the alarm service couldn't start, at least show something the user can act on. */
+    fun showWakeAlarmFallback(context: Context) {
+        if (!canPost(context)) return
+        @Suppress("MissingPermission")
+        NotificationManagerCompat.from(context).notify(WAKE_FALLBACK_ID, wakeAlarm(context))
+    }
+
+    private fun wakeIntent(context: Context, action: String, requestCode: Int): PendingIntent =
+        PendingIntent.getService(
+            context,
+            requestCode,
+            WakeAlarmService.intent(context, action),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
 
     /** The ongoing countdown. [timer] is null only for the brief placeholder shown while shutting down. */
     fun timer(context: Context, timer: TimerState.Running?): Notification {

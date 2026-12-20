@@ -25,10 +25,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,17 +56,28 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wellnoted.sleeptimer.R
+import com.wellnoted.sleeptimer.character.CharacterAnim
+import com.wellnoted.sleeptimer.character.CharacterPacks
+import com.wellnoted.sleeptimer.data.SleepStore
 import com.wellnoted.sleeptimer.data.TimerStore
+import com.wellnoted.sleeptimer.service.SleepTracker
+import com.wellnoted.sleeptimer.sleep.WakeSource
 import com.wellnoted.sleeptimer.service.SleepTimerService
 import com.wellnoted.sleeptimer.timer.TimerMath
 import com.wellnoted.sleeptimer.timer.TimerState
 import kotlinx.coroutines.delay
 
 @Composable
-fun TimerScreen(store: TimerStore, status: SystemStatus, onOpenSettings: () -> Unit) {
+fun TimerScreen(store: TimerStore, status: SystemStatus, onOpenSettings: () -> Unit, onOpenStats: () -> Unit) {
     val context = LocalContext.current
     val timer by store.timer.collectAsStateWithLifecycle()
     val settings by store.settings.collectAsStateWithLifecycle()
+    val sessions by SleepStore.get(context).sessions.collectAsStateWithLifecycle()
+    // Tracking is on and the user hasn't said they're up yet.
+    val sleeping = sessions.any { it.isOpen }
+    // The companion can be woken by tapping it, but only if the chosen character has art for sleeping.
+    val characterCanWake = settings.characterEnabled &&
+        CharacterPacks.byId(settings.characterId)?.animFor(CharacterAnim.ASLEEP) != null
     var selected by rememberSaveable { mutableIntStateOf(settings.lastMinutes) }
     val running = timer as? TimerState.Running
 
@@ -99,10 +112,12 @@ fun TimerScreen(store: TimerStore, status: SystemStatus, onOpenSettings: () -> U
         }
     }
 
+    val palette = LocalAppPalette.current
+    val textColor = Color(palette.text)
+    Box(Modifier.fillMaxSize().background(Color(palette.background))) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
             .safeDrawingPadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -115,11 +130,14 @@ fun TimerScreen(store: TimerStore, status: SystemStatus, onOpenSettings: () -> U
             Text(
                 text = stringResource(R.string.app_name),
                 fontSize = 26.sp,
-                color = Color.White,
+                color = textColor,
                 modifier = Modifier.weight(1f),
             )
+            if (settings.trackingEnabled) {
+                TextButton(onClick = onOpenStats) { Text(stringResource(R.string.stats_open), color = textColor) }
+            }
             IconButton(onClick = onOpenSettings) {
-                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings), tint = Color.White)
+                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings), tint = textColor)
             }
         }
 
@@ -146,7 +164,7 @@ fun TimerScreen(store: TimerStore, status: SystemStatus, onOpenSettings: () -> U
                         fontWeight = FontWeight.Medium,
                         fontSize = big,
                         lineHeight = big,
-                        color = Color.White,
+                        color = textColor,
                         textAlign = TextAlign.Center,
                     )
                     if (running == null) {
@@ -155,7 +173,7 @@ fun TimerScreen(store: TimerStore, status: SystemStatus, onOpenSettings: () -> U
                             fontFamily = CondensedFamily,
                             fontSize = small,
                             lineHeight = small,
-                            color = Color.White,
+                            color = textColor,
                         )
                     }
                 }
@@ -163,6 +181,24 @@ fun TimerScreen(store: TimerStore, status: SystemStatus, onOpenSettings: () -> U
         }
 
         Warning(settings.lockEnabled, status, onOpenSettings)
+
+
+        if (sleeping) {
+            if (characterCanWake) {
+                Text(
+                    stringResource(R.string.wake_companion_hint),
+                    color = textColor.copy(alpha = 0.7f),
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
+                )
+            } else {
+                Button(
+                    onClick = { SleepTracker.endSession(context, WakeSource.MANUAL, skipUpcomingAlarm = true) },
+                    modifier = Modifier.padding(top = 8.dp),
+                ) { Text(stringResource(R.string.action_im_up_done), fontSize = 18.sp) }
+            }
+        }
 
         Spacer(Modifier.height(24.dp))
 
@@ -173,21 +209,21 @@ fun TimerScreen(store: TimerStore, status: SystemStatus, onOpenSettings: () -> U
             // An empty slot the same size as +10 keeps the main button centred.
             Spacer(Modifier.size(width = 88.dp, height = 1.dp))
             if (running == null) {
-                SquareButton(stringResource(R.string.start), onClick = ::onStartPressed) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.Black, modifier = Modifier.size(56.dp))
+                SquareButton(stringResource(R.string.start), Color(palette.button), onClick = ::onStartPressed) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color(palette.onButton), modifier = Modifier.size(56.dp))
                 }
             } else {
-                SquareButton(stringResource(R.string.stop), onClick = { SleepTimerService.stop(context) }) {
-                    Canvas(Modifier.size(28.dp)) { drawRoundRect(Color.Black, cornerRadius = CornerRadius(4.dp.toPx())) }
+                SquareButton(stringResource(R.string.stop), Color(palette.button), onClick = { SleepTimerService.stop(context) }) {
+                    Canvas(Modifier.size(28.dp)) { drawRoundRect(Color(palette.onButton), cornerRadius = CornerRadius(4.dp.toPx())) }
                 }
             }
             Box(Modifier.size(width = 88.dp, height = 56.dp), contentAlignment = Alignment.Center) {
                 if (running != null) {
                     OutlinedButton(
                         onClick = { SleepTimerService.extend(context) },
-                        border = BorderStroke(1.5.dp, Color.White),
+                        border = BorderStroke(1.5.dp, textColor),
                     ) {
-                        Text(stringResource(R.string.action_extend), color = Color.White, fontSize = 18.sp)
+                        Text(stringResource(R.string.action_extend), color = textColor, fontSize = 18.sp)
                     }
                 }
             }
@@ -195,15 +231,17 @@ fun TimerScreen(store: TimerStore, status: SystemStatus, onOpenSettings: () -> U
 
         Spacer(Modifier.weight(1f))
     }
+    if (settings.characterEnabled) FloatingCompanion(store, settings, running, now)
+    }
 }
 
 @Composable
-private fun SquareButton(label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
+private fun SquareButton(label: String, color: Color, onClick: () -> Unit, icon: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .size(84.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(Color.White)
+            .background(color)
             .clickable(onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,

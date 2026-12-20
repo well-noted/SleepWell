@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -38,6 +39,7 @@ fun Dial(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val palette = LocalAppPalette.current
     val haptics = LocalHapticFeedback.current
     val currentMinutes by rememberUpdatedState(minutes)
     val onChange by rememberUpdatedState(onMinutesChange)
@@ -76,14 +78,14 @@ fun Dial(
             val arcTopLeft = Offset(center.x - radius, center.y - radius)
             val arcSize = Size(radius * 2, radius * 2)
 
-            drawCircle(DialTrack, radius = radius, style = Stroke(stroke))
+            drawCircle(Color(palette.dialTrack), radius = radius, style = Stroke(stroke))
 
             val sweep = sweepFraction.coerceIn(0f, 1f)
             if (sweep > 0f) {
                 // Canvas angles start at 3 o'clock; rotate so both the arc and its gradient start at 12.
                 rotate(-90f) {
                     drawArc(
-                        brush = Brush.sweepGradient(0f to DialBlue, sweep to DialViolet, center = center),
+                        brush = Brush.sweepGradient(0f to Color(palette.dialStart), sweep to Color(palette.dialEnd), center = center),
                         startAngle = 0f,
                         sweepAngle = sweep * 360f,
                         useCenter = false,
@@ -96,7 +98,7 @@ fun Dial(
 
             val angle = Math.toRadians(sweep * 360.0 - 90.0)
             val knob = Offset(center.x + radius * cos(angle).toFloat(), center.y + radius * sin(angle).toFloat())
-            drawCircle(Knob, radius = knobRadius, center = knob)
+            drawCircle(Color(palette.knob), radius = knobRadius, center = knob)
         }
         content()
     }

@@ -41,19 +41,18 @@ import com.wellnoted.sleeptimer.data.TimerStore
 import com.wellnoted.sleeptimer.timer.TimerMath
 import kotlin.math.roundToInt
 
-private val Muted = Color(0xFFB0B0B0)
-private val Good = Color(0xFF81C995)
 
 @Composable
-fun SettingsScreen(store: TimerStore, status: SystemStatus, onBack: () -> Unit) {
+fun SettingsScreen(store: TimerStore, status: SystemStatus, onBack: () -> Unit, onOpenAlarms: () -> Unit) {
     val context = LocalContext.current
     val settings by store.settings.collectAsStateWithLifecycle()
+    val palette = LocalAppPalette.current
     var showLockExplainer by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Color(palette.background))
             .safeDrawingPadding(),
     ) {
         Row(
@@ -61,9 +60,9 @@ fun SettingsScreen(store: TimerStore, status: SystemStatus, onBack: () -> Unit) 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = Color.White)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = Color(palette.text))
             }
-            Text(stringResource(R.string.settings), fontSize = 24.sp, color = Color.White)
+            Text(stringResource(R.string.settings), fontSize = 24.sp, color = Color(palette.text))
         }
 
         Column(
@@ -80,7 +79,7 @@ fun SettingsScreen(store: TimerStore, status: SystemStatus, onBack: () -> Unit) 
             )
             Text(
                 text = stringResource(R.string.fade_length, settings.fadeSeconds),
-                color = if (settings.fadeEnabled) Color.White else Muted,
+                color = if (settings.fadeEnabled) Color(palette.text) else Color(palette.mutedText),
                 modifier = Modifier.padding(top = 4.dp),
             )
             Slider(
@@ -120,6 +119,18 @@ fun SettingsScreen(store: TimerStore, status: SystemStatus, onBack: () -> Unit) 
                     Text(stringResource(R.string.turn_on_lock_service))
                 }
             }
+
+            Divider()
+
+            AppearanceSection(store, settings)
+
+            Divider()
+
+            CharacterSection(store, settings)
+
+            Divider()
+
+            SleepSection(store, settings, onOpenAlarms)
 
             Divider()
 
@@ -166,6 +177,10 @@ fun SettingsScreen(store: TimerStore, status: SystemStatus, onBack: () -> Unit) 
                 onOpen = { SystemScreens.openBatteryOptimization(context) },
             )
             Caption(stringResource(R.string.samsung_battery_hint))
+
+            Divider()
+
+            AdvancedSection(settings)
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -185,6 +200,7 @@ fun SettingsScreen(store: TimerStore, status: SystemStatus, onBack: () -> Unit) 
 
 @Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val palette = LocalAppPalette.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -193,8 +209,8 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onCheck
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 18.sp)
-            Text(subtitle, color = Muted, fontSize = 14.sp)
+            Text(title, color = Color(palette.text), fontSize = 18.sp)
+            Text(subtitle, color = Color(palette.mutedText), fontSize = 14.sp)
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
@@ -202,6 +218,7 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onCheck
 
 @Composable
 private fun StatusRow(title: String, ok: Boolean, okText: String, badText: String, onOpen: () -> Unit) {
+    val palette = LocalAppPalette.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -209,8 +226,8 @@ private fun StatusRow(title: String, ok: Boolean, okText: String, badText: Strin
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 16.sp)
-            Text(if (ok) okText else badText, color = if (ok) Good else WarningColor, fontSize = 14.sp)
+            Text(title, color = Color(palette.text), fontSize = 16.sp)
+            Text(if (ok) okText else badText, color = if (ok) GoodColor else WarningColor, fontSize = 14.sp)
         }
         TextButton(onClick = onOpen) { Text(stringResource(R.string.open)) }
     }
@@ -218,10 +235,12 @@ private fun StatusRow(title: String, ok: Boolean, okText: String, badText: Strin
 
 @Composable
 private fun Caption(text: String) {
-    Text(text, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp, bottom = 4.dp))
+    val palette = LocalAppPalette.current
+    Text(text, color = Color(palette.mutedText), fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp, bottom = 4.dp))
 }
 
 @Composable
 private fun Divider() {
-    HorizontalDivider(Modifier.padding(vertical = 12.dp), color = Color(0xFF2A2A2A))
+    val palette = LocalAppPalette.current
+    HorizontalDivider(Modifier.padding(vertical = 12.dp), color = Color(palette.divider))
 }
