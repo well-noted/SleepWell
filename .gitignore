@@ -16,3 +16,6 @@
 # Raw character art (large source sheets and cells); the packed WebP frames live in app/src/main/res/drawable-nodpi
 /characters/
 /build/reports/
+
+# Copied from docs/media at publish time
+/site/media/

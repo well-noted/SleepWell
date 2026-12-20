@@ -1,40 +1,60 @@
-<p align="center">
-  <img src="docs/logo.svg" width="128" height="128" alt="SleepWell logo">
-</p>
+<div align="center">
 
-<h1 align="center">SleepWell</h1>
+<img src="docs/media/logo.svg" alt="SleepWell" width="96" height="96">
 
-<p align="center">
-  A simple, ad-free sleep timer for Android.<br>
-  Fall asleep to music, podcasts or a show. SleepWell fades the sound out, pauses playback and can lock your phone.
-</p>
+# SleepWell
 
-<p align="center">
-  <a href="https://github.com/well-noted/SleepWell/releases/latest/download/SleepWell.apk"><b>⬇ Download SleepWell.apk</b></a>
-</p>
+**Fall asleep to anything. Wake up to something kind.**
 
-<p align="center">
-  <img src="docs/screenshots/dial.webp" width="260" alt="Setting the timer on the dial">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/running.webp" width="260" alt="Timer counting down with Stop and +10">
-</p>
+A free, ad-free sleep timer for Android. It fades your music, podcast or show out, pauses playback and locks the phone, then wakes you with an alarm you chose. A small animated companion keeps you company. No account, no ads, and no internet permission.
 
-## Features
+[**Website**](https://well-noted.github.io/SleepWell/) · [**Download the APK**](https://github.com/well-noted/SleepWell/releases/latest/download/SleepWell.apk) · [Install guide](#install) · [Build from source](#option-2-build-it-yourself)
 
-- **Dial**: drag the knob around the ring to choose 1–120 minutes. SleepWell remembers your
-  last duration.
-- **Fade out**: lowers the media volume gradually before the timer ends (on by default, 30 s,
-  adjustable from 5 to 120 s).
-- **Stops any player**: Spotify, YouTube, podcast apps, Jellyfin and other video players.
-- **Restores your volume** afterwards, so the next session isn't silent.
+<br>
+
+<img src="docs/media/timer-demo.gif" alt="Dragging the dial, starting the timer, and the companion putting on its headphones" width="250">&nbsp;&nbsp;&nbsp;<img src="docs/media/sleep-stats.png" alt="Seven nights of sleep as a bar chart" width="250">&nbsp;&nbsp;&nbsp;<img src="docs/media/alarms.png" alt="Three wake-up alarms" width="250">
+
+<sub>The timer &nbsp;·&nbsp; Sleep charts &nbsp;·&nbsp; Alarms. Recorded from the real app on an Android emulator.</sub>
+
+</div>
+
+---
+
+## Why SleepWell
+
+Plenty of sleep timers exist. Most are buried in ads, ask for the internet, or quietly fail when the phone dozes. SleepWell does one job properly, then adds the pieces around it that a night actually needs.
+
+- **One dial.** Drag the knob around the ring for 1 to 120 minutes. It remembers your last choice. **+10** adds ten minutes from the app or the notification, even on the lock screen.
+- **Fade, then stop.** The media volume steps down over 5 to 120 seconds, playback is paused, and your volume is restored so tomorrow's first song isn't silent.
+- **Stops any player.** Spotify, YouTube, podcast apps, Jellyfin and other video players.
 - **Locks the phone** when the timer ends (optional). Fingerprint and face unlock keep working.
-- **+10 minutes** from the app or the notification, even from the lock screen.
-- **Live countdown notification** with +10 and Stop buttons.
-- **Works with the screen off**, in Doze, and after you swipe the app away.
-- **No ads, no tracking, no internet.** SleepWell doesn't request network access, has no
-  analytics or crash reporting, and needs no account.
+- **Works with the screen off,** in Doze, and after you swipe the app away.
+- **Wake-up alarms.** As many as you like, each with its own days, label and tone. They ring on silent, can use sound, vibration or both, can be skipped from a notification ten minutes before, and are restored after a restart.
+- **Sleep tracking** (optional). After the timer ends, SleepWell records when you wake and counts phone pickups overnight. Charts show time asleep and your schedule; edit or add nights; export to Excel, CSV or JSON. It stays on the phone.
+- **A companion.** Six little characters (Pillo, Wispy, Puff, Hoot, Twinkle, Moony) that settle in with popcorn or headphones, grow drowsy as the timer ends, sleep, and celebrate when you wake. Optionally they stay on screen over other apps.
+- **Your colours.** Built-in themes (Midnight, Twilight, Lavender, Deep Ocean and more) or choose every colour with the wheel.
+- **No ads, no tracking, no internet.** SleepWell doesn't request network access, has no analytics or crash reporting, and needs no account.
 
 Requires Android 10 or newer. Made for, and used on, a Samsung Galaxy running One UI.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/media/dial.png" width="200" alt="The dial set to 30 minutes"><br><sub><b>Dial</b><br>1 to 120 minutes</sub></td>
+    <td align="center"><img src="docs/media/timer-running.png" width="200" alt="A running timer with Stop and +10"><br><sub><b>Counting down</b><br>Stop and +10</sub></td>
+    <td align="center"><img src="docs/media/sleep-stats.png" width="200" alt="Sleep charts"><br><sub><b>Sleep</b><br>charts and averages</sub></td>
+    <td align="center"><img src="docs/media/alarms.png" width="200" alt="The alarms list"><br><sub><b>Alarms</b><br>days, labels, skip</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/themes.png" width="200" alt="The theme picker"><br><sub><b>Themes</b><br>or your own colours</sub></td>
+    <td align="center"><img src="docs/media/theme-ocean.png" width="200" alt="The Deep Ocean theme"><br><sub><b>Deep Ocean</b><br>one of the themes</sub></td>
+    <td align="center"><img src="docs/media/settings-companion.png" width="200" alt="Companion, sleep and alarm settings"><br><sub><b>Companion</b><br>and sleep settings</sub></td>
+    <td align="center"><img src="docs/media/settings.png" width="200" alt="Fade, lock and appearance settings"><br><sub><b>Settings</b><br>fade, lock, colour</sub></td>
+  </tr>
+</table>
+
+The [website](https://well-noted.github.io/SleepWell/) has a live companion you can poke, start a timer with, and put to sleep.
 
 ## Install
 
@@ -153,20 +173,26 @@ When the timer ends, SleepWell:
 2. pauses playback,
 3. puts the volume back to where it was,
 4. locks the phone (if locking is on),
-5. clears the notification.
+5. clears the notification, and starts recording the night (if sleep tracking is on).
+
+In the morning, an alarm (or a tap on your companion, or **I'm up** in the notification) ends the night's record.
 
 ## Permissions
 
 | Permission | Why |
 |---|---|
-| Notifications (`POST_NOTIFICATIONS`) | The countdown notification with +10 and Stop. Without it the timer still works, with no notification. |
-| Foreground service (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`) | Keeps the countdown running with the screen off and the app swiped away. |
+| Notifications (`POST_NOTIFICATIONS`) | The countdown with +10 and Stop, the sleep-tracking notice and the upcoming-alarm notice. Without it the timer still works. |
+| Foreground service (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`) | Keeps the countdown, sleep tracking and alarm running with the screen off and the app swiped away. |
 | Wake lock (`WAKE_LOCK`) | Keeps the processor (not the screen) awake only while a timer runs, so it ends on time. |
-| Alarms & reminders (`SCHEDULE_EXACT_ALARM`) | Backup alarms that restart the timer on time if Android stopped it. |
+| Alarms & reminders (`SCHEDULE_EXACT_ALARM`) | Ends the timer and rings wake-up alarms on time. |
 | Battery optimization (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) | Lets SleepWell open the "stop optimizing battery usage?" prompt for itself. |
+| Display over other apps (`SYSTEM_ALERT_WINDOW`) | Optional. Keeps the companion on screen while a timer runs or you sleep. |
+| Full-screen intent (`USE_FULL_SCREEN_INTENT`) | Shows the alarm screen when the phone is locked. |
+| Vibrate (`VIBRATE`) | Alarm vibration. |
+| Run at startup (`RECEIVE_BOOT_COMPLETED`) | Reschedules your alarms after a restart. |
 | Accessibility service (optional) | Locks the screen when the timer ends. Nothing else. |
 
-SleepWell has no internet permission and sends nothing anywhere.
+SleepWell has no internet permission and sends nothing anywhere. Sleep history is stored in the app's private storage; deleting it in the app removes it.
 
 ## How it works
 
@@ -185,17 +211,33 @@ SleepWell has no internet permission and sends nothing anywhere.
   of the standard types fit a sleep timer) with a partial wake lock. Exact alarms at the fade
   start and end restart it if the system kills it. The timer is stored as an end time, not a
   tick count, so rotation and restarts don't lose or skew it.
-- **Code layout**: `timer/` (pure timer maths, unit tested), `service/` (foreground service,
-  alarms, playback stopping, notification), `lock/` (accessibility service), `ui/` (Compose
-  screens).
+- **Sleep estimates**: a night starts when the timer ends and finishes when you wake, so figures are
+  estimates, not measurements. Phone pickups during the night are counted from screen unlocks.
+- **The companion**: each character is a set of 400 px WebP frames plus generated in-betweens. The
+  app picks a resting pose from what is happening (idle, settling in, winding down, asleep,
+  celebrating) and plays one-off reactions for taps, opening the app and stopping a timer. The rules
+  are pure Kotlin and unit tested.
+- **Code layout**: `timer/` and `sleep/` (pure maths, unit tested), `character/` (animation rules and
+  packs), `service/` (foreground services, alarms, playback stopping, notifications), `overlay/`
+  (companion over other apps), `lock/` (accessibility service), `theme/` and `ui/` (Compose screens).
 - **Tests**: unit tests run with `./gradlew testDebugUnitTest`. A manual checklist for the phone
   is in [TESTING.md](TESTING.md).
 
 </details>
 
+## Website
+
+The project site lives in [`site/`](site) (plain HTML, CSS and JavaScript, no build step) and shares its
+screenshots with this README through [`docs/media/`](docs/media). The companion on the page is driven by
+the same frame sets and rules as the app. To preview it locally:
+
+```bash
+cp -r docs/media site/media
+cd site && python -m http.server 8000
+```
+
 ## Roadmap
 
-- [ ] **Colour customization**: choose the dial colours and gradient.
 - [ ] **Custom +10**: set the amount the extend button adds (for example +5 or +15).
 - [ ] **Past 120 minutes**: keep dragging around the dial for a second lap beyond 120.
 

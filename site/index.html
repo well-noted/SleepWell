@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SleepWell: a sleep timer with a little friend</title>
+<meta name="description" content="SleepWell is a free, ad-free sleep timer for Android. It fades your music or show out, pauses playback, locks the phone and wakes you gently, with a small companion who keeps you company. No account, no internet permission.">
+<meta property="og:title" content="SleepWell: a sleep timer with a little friend">
+<meta property="og:description" content="Fall asleep to anything. SleepWell fades it out, stops it, locks your phone and wakes you gently. Free, open source, no ads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://well-noted.github.io/SleepWell/">
+<meta property="og:image" content="https://well-noted.github.io/SleepWell/media/timer-running.png">
+<meta name="theme-color" content="#060714">
+<link rel="icon" type="image/svg+xml" href="media/logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="media/logo.svg" alt="" width="32" height="32"><span>SleepWell</span></a>
+    <nav aria-label="Main">
+      <a href="#night">A night</a>
+      <a href="#features">Features</a>
+      <a href="#friends">Companions</a>
+      <a href="#morning">Wake-up</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/well-noted/SleepWell">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="sky" data-stars="80" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Free sleep timer for Android</p>
+      <h1>Fall asleep to <em>anything</em>. Wake up to something kind.</h1>
+      <p class="lead">Start a podcast, a playlist or a show. SleepWell fades the sound out, pauses it, locks your phone and, if you ask, wakes you gently in the morning. A small companion keeps you company the whole way. No ads, no account, and no internet permission at all.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/well-noted/SleepWell/releases/latest/download/SleepWell.apk">Download the APK</a>
+        <a class="btn" href="#install">How to install</a>
+      </div>
+      <p class="fine">Android 10 or newer &nbsp;·&nbsp; MIT license &nbsp;·&nbsp; Nothing leaves your phone</p>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="stage-top"><span>Say hello. It is real, and it reacts.</span><b>Demo</b></div>
+      <div class="pad">
+        <svg class="ring off" viewBox="0 0 300 300" aria-hidden="true">
+          <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#6c63e8"/></linearGradient></defs>
+          <circle class="track" cx="150" cy="150" r="130"/>
+          <circle class="prog" cx="150" cy="150" r="130"/>
+        </svg>
+        <div class="bubble" role="status" aria-live="polite">Hello!</div>
+        <button class="char" type="button" aria-label="Your companion. Tap it to say hi, or to wake it up when it is asleep."><img src="characters/pillo/idle_01.webp" alt="" width="400" height="400"></button>
+      </div>
+      <div class="readout" aria-live="off"></div>
+      <div class="controls">
+        <button class="btn primary small" type="button" data-act="start">Start a 24-second timer</button>
+        <button class="btn small" type="button" data-act="stop" hidden>Stop timer</button>
+        <button class="btn primary small" type="button" data-act="wake" hidden>Wake up</button>
+        <button class="btn small" type="button" data-act="wave">Wave</button>
+        <button class="btn small" type="button" data-act="yawn">Yawn</button>
+      </div>
+      <div class="chips" role="group" aria-label="Choose a companion"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="night">
+  <div class="wrap">
+    <h2 class="center">A night, start to finish</h2>
+    <p class="sub center">Your companion follows what the timer is doing, in the app and in the demo above.</p>
+    <div class="night">
+      <div class="step">
+        <div class="dot">1</div>
+        <div class="mini" data-mini="settle_tv"><img src="characters/pillo/settle_tv_02.webp" alt="" width="400" height="400" loading="lazy"></div>
+        <h3>Settle in</h3>
+        <p>Drag the dial, press play. It grabs the popcorn or puts its headphones on.</p>
+      </div>
+      <div class="step">
+        <div class="dot">2</div>
+        <div class="mini" data-mini="winddown"><img src="characters/pillo/winddown_01.webp" alt="" width="400" height="400" loading="lazy"></div>
+        <h3>Wind down</h3>
+        <p>As the timer nears its end the volume fades and your companion gets drowsy.</p>
+      </div>
+      <div class="step">
+        <div class="dot">3</div>
+        <div class="mini" data-mini="asleep"><img src="characters/pillo/asleep_01.webp" alt="" width="400" height="400" loading="lazy"></div>
+        <h3>Sleep</h3>
+        <p>Playback pauses, the volume comes back, the phone locks. It sleeps too.</p>
+      </div>
+      <div class="step">
+        <div class="dot">4</div>
+        <div class="mini" data-mini="wake_gentle>jump_rope"><img src="characters/pillo/wake_gentle_01.webp" alt="" width="400" height="400" loading="lazy"></div>
+        <h3>Wake</h3>
+        <p>An alarm you chose, or a tap on your companion. It celebrates with a jump rope.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="features">
+  <div class="wrap">
+    <h2>Quietly good at one job</h2>
+    <p class="sub">SleepWell started as a timer that works every time, on a real phone, with the screen off. The rest grew around that.</p>
+
+    <div class="bento">
+      <article class="tile w4 with-img">
+        <div>
+          <span class="tag">The timer</span>
+          <h3>One dial, 1 to 120 minutes</h3>
+          <p>Drag the knob around the ring. The ring shrinks as time passes. <b>+10</b> adds ten minutes from the app or from the notification, even on the lock screen. It runs with the screen off, in Doze, and after you swipe the app away.</p>
+        </div>
+        <img src="media/timer-demo.gif" alt="Dragging the dial, starting the timer, and the companion settling in with headphones" width="300" height="667" loading="lazy">
+      </article>
+
+      <article class="tile w2">
+        <span class="tag">Fade out</span>
+        <h3>Gentle, then silent</h3>
+        <p>The volume steps down over 5 to 120 seconds before playback stops, and is restored afterwards so tomorrow's first song isn't silent.</p>
+      </article>
+
+      <article class="tile w2">
+        <span class="tag">Any player</span>
+        <h3>Stops what is playing</h3>
+        <p>Spotify, YouTube, podcast apps, Jellyfin and other video players. It takes audio focus and sends a pause, then checks that nothing is still playing.</p>
+      </article>
+
+      <article class="tile w2">
+        <span class="tag">Lock</span>
+        <h3>Locks the phone</h3>
+        <p>Optional. Fingerprint and face unlock keep working. The helper service can't read your screen.</p>
+      </article>
+
+      <article class="tile w2">
+        <span class="tag">Private</span>
+        <h3>No internet. Really.</h3>
+        <p>No network permission, no analytics, no crash reporting, no account. Sleep history never leaves the phone.</p>
+      </article>
+
+      <article class="tile w3 with-img tall">
+        <div>
+          <span class="tag">Sleep tracking</span>
+          <h3>See how you sleep</h3>
+          <p>Optional. After the timer ends SleepWell records when you wake, counts phone pickups overnight, and charts time asleep and your schedule. Edit a night, add one you missed, export to Excel, CSV or JSON.</p>
+        </div>
+        <img src="media/sleep-stats.png" alt="Seven days of sleep as bars, with the average marked and a night selected" width="540" height="1200" loading="lazy">
+      </article>
+
+      <article class="tile w3 with-img tall">
+        <div>
+          <span class="tag">Colour</span>
+          <h3>Dress the dial</h3>
+          <p>Midnight, Twilight, Lavender, Deep Ocean and more, or pick every colour yourself with the wheel.</p>
+          <div class="swatches" aria-hidden="true"><span style="background:#000"></span><span style="background:#141a45"></span><span style="background:#1c1530"></span><span style="background:#061820"></span><span style="background:linear-gradient(135deg,#8fb8ff,#6c63e8)"></span></div>
+        </div>
+        <img src="media/theme-ocean.png" alt="The timer screen in the Deep Ocean theme" width="540" height="1200" loading="lazy">
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="friends">
+  <div class="wrap">
+    <h2 class="center">Pick a friend</h2>
+    <p class="sub center">Six companions ship with the app. Hover to see them wave. Click one to bring it up to the demo.</p>
+    <div class="meet" id="meet"></div>
+    <p class="fine center" style="text-align:center;margin-top:26px">Turn on <b>Show over other apps</b> and your companion can stay on screen while a timer runs. Press and hold to move it.</p>
+  </div>
+</section>
+
+<section class="section dawn" id="morning">
+  <div class="sky" data-stars="26" aria-hidden="true"></div>
+  <div class="wrap alarm-grid" style="position:relative">
+    <div>
+      <h2>And in the morning, <em>kindly</em></h2>
+      <p class="sub" style="margin-bottom:0">Set as many wake-up alarms as you like. Each has its own days, label and tone.</p>
+      <ul class="ticks">
+        <li>Rings even on silent or vibrate. Sound, vibration, or either alone.</li>
+        <li>A heads-up notification ten minutes before, so you can skip an alarm if you are already awake.</li>
+        <li>Snooze, or tap your companion to wake it and finish the night's sleep record.</li>
+        <li>Survives restarts: alarms are rescheduled when the phone boots.</li>
+      </ul>
+    </div>
+    <img src="media/alarms.png" alt="Three alarms: Work on weekdays, Weekend lie-in on weekends, and a switched-off Flight alarm" width="540" height="1200" loading="lazy">
+  </div>
+</section>
+
+<section class="section alt" id="screens">
+  <div class="wrap"><h2>A closer look</h2><p class="sub">Screenshots from a real build running on an Android emulator.</p></div>
+  <div class="phones" tabindex="0" aria-label="Screenshots, scroll sideways">
+    <figure class="phone"><img src="media/dial.png" alt="The dial set to 30 minutes, with Pillo waiting" width="540" height="1200" loading="lazy"><figcaption>Set the timer</figcaption></figure>
+    <figure class="phone"><img src="media/timer-running.png" alt="A timer counting down with Stop and +10, and Pillo wearing headphones" width="540" height="1200" loading="lazy"><figcaption>Counting down</figcaption></figure>
+    <figure class="phone"><img src="media/sleep-stats.png" alt="Sleep charts" width="540" height="1200" loading="lazy"><figcaption>Sleep charts</figcaption></figure>
+    <figure class="phone"><img src="media/alarms.png" alt="Alarms" width="540" height="1200" loading="lazy"><figcaption>Alarms</figcaption></figure>
+    <figure class="phone"><img src="media/themes.png" alt="Settings with the theme picker, Lavender selected" width="540" height="1200" loading="lazy"><figcaption>Themes</figcaption></figure>
+    <figure class="phone"><img src="media/settings-companion.png" alt="Companion, sleep and alarm settings" width="540" height="1200" loading="lazy"><figcaption>Companion and sleep</figcaption></figure>
+    <figure class="phone"><img src="media/theme-ocean.png" alt="Deep Ocean theme" width="540" height="1200" loading="lazy"><figcaption>Deep Ocean</figcaption></figure>
+  </div>
+</section>
+
+<section class="section" id="install">
+  <div class="wrap">
+    <h2 class="center">Install it</h2>
+    <p class="sub center">SleepWell isn't on the Play Store. You install the APK yourself.</p>
+    <ol class="steps">
+      <li>On your phone, download <a href="https://github.com/well-noted/SleepWell/releases/latest/download/SleepWell.apk"><b>SleepWell.apk</b></a>.</li>
+      <li>Open it. If Android asks, let your browser or Files app <b>install unknown apps</b>, then tap <b>Install</b>.</li>
+      <li>Open SleepWell. A short setup walks through each permission, and you can skip any of them.</li>
+      <li>To lock the phone, switch on <b>SleepWell Lock</b> (see below if it is greyed out).</li>
+    </ol>
+    <div class="narrow">
+      <details>
+        <summary>The "SleepWell Lock" switch is greyed out</summary>
+        <p>Android 13 and newer block accessibility services in sideloaded apps until you allow them. Try to switch it on once, then open <b>Settings → Apps → SleepWell</b>, tap <b>⋮</b> and choose <b>Allow restricted settings</b>. Go back to <b>Accessibility → Installed apps → SleepWell Lock</b> and switch it on. Installing with <code>adb</code> or Android Studio skips this step.</p>
+      </details>
+      <details>
+        <summary>Samsung / One UI keeps stopping the timer</summary>
+        <p>In <b>Settings → Battery → Background usage limits</b>, make sure SleepWell is not under Sleeping apps or Deep sleeping apps, and add it to <b>Never sleeping apps</b>. Also set its battery use to Unrestricted.</p>
+      </details>
+      <details>
+        <summary>What each permission is for</summary>
+        <table>
+          <tr><th>Permission</th><th>Why</th></tr>
+          <tr><td>Notifications</td><td>The countdown with +10 and Stop; the sleep and alarm notices.</td></tr>
+          <tr><td>Foreground service, wake lock</td><td>Keeps the countdown running with the screen off.</td></tr>
+          <tr><td>Exact alarms</td><td>Ends the timer and rings wake-up alarms on time.</td></tr>
+          <tr><td>Battery optimisation</td><td>Lets SleepWell ask not to be put to sleep mid-timer.</td></tr>
+          <tr><td>Display over other apps</td><td>Optional. Keeps the companion on screen.</td></tr>
+          <tr><td>Full-screen intent, vibrate, boot</td><td>Shows the alarm screen, vibrates, and restores alarms after a restart.</td></tr>
+          <tr><td>Accessibility service</td><td>Optional. Locks the screen and nothing else.</td></tr>
+        </table>
+        <p>There is no internet permission.</p>
+      </details>
+      <details>
+        <summary>Build it yourself</summary>
+        <pre><code>git clone https://github.com/well-noted/SleepWell.git
+cd SleepWell
+./gradlew assembleDebug</code></pre>
+        <p>You need JDK 17 or newer and the Android SDK. On Windows use <code>gradlew.bat</code>.</p>
+      </details>
+    </div>
+    <div class="cta" style="justify-content:center;margin-top:36px">
+      <a class="btn primary" href="https://github.com/well-noted/SleepWell/releases/latest/download/SleepWell.apk">Download the APK</a>
+      <a class="btn" href="https://github.com/well-noted/SleepWell">View the source</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="media/logo.svg" alt="" width="28" height="28"><span>SleepWell</span></a>
+    <p>Free and open source under the <a href="https://github.com/well-noted/SleepWell/blob/main/LICENSE">MIT license</a>. Made by <a href="https://github.com/well-noted">well-noted</a>. Sleep soundly.</p>
+  </div>
+</footer>
+
+<script src="companion.js"></script>
+</body>
+</html>
