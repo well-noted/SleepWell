@@ -1,8 +1,9 @@
 name: Pages
 
-# Run it by hand from the Actions tab once GitHub Pages is switched on
-# (Settings -> Pages -> Source: GitHub Actions). Add a `push` trigger later to publish on every change.
 on:
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/media/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
