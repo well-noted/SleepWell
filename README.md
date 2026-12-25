@@ -213,6 +213,10 @@ SleepWell has no internet permission and sends nothing anywhere. Sleep history i
   tick count, so rotation and restarts don't lose or skew it.
 - **Sleep estimates**: a night starts when the timer ends and finishes when you wake, so figures are
   estimates, not measurements. Phone pickups during the night are counted from screen unlocks.
+- **Linking from other apps**: the JSON export starts with `"format": "sleepwell-sessions"` and
+  `"version": 1`, and each night has an `id` (its start time in epoch milliseconds).
+  `sleepwell://night/<id>` opens that night's details; an id that no longer exists (deleted, or
+  its start time edited) opens the sleep stats instead. Web pages can't open the link.
 - **The companion**: each character is a set of 400 px WebP frames plus generated in-betweens. The
   app picks a resting pose from what is happening (idle, settling in, winding down, asleep,
   celebrating) and plays one-off reactions for taps, opening the app and stopping a timer. The rules

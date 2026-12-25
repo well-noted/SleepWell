@@ -133,6 +133,14 @@ class SleepMathTest {
     }
 
     @Test
+    fun jsonNamesItsFormatAndGivesEachSessionItsId() {
+        val json = SleepMath.toJson(listOf(night(1)), now, zone)
+        assertTrue(json.contains("\"format\": \"sleepwell-sessions\""))
+        assertTrue(json.contains("\"version\": 1"))
+        assertTrue(json.contains("{\"id\": ${night(1).id}, \"date\": \"2026-03-02\""))
+    }
+
+    @Test
     fun jsonOfNothingIsAnEmptyList() {
         assertTrue(SleepMath.toJson(emptyList(), now, zone).contains("\"sessions\": [\n  ]"))
     }

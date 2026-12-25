@@ -32,6 +32,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- sleepwell://night/<id> opens one night, by the id in the JSON export. Not BROWSABLE, so web pages can't open it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="sleepwell" android:host="night" />
+            </intent-filter>
         </activity>
 
         <service

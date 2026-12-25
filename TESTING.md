@@ -85,3 +85,10 @@ example 8 of 15), so you can tell whether it was restored.
       SleepWell off. The main screen shows a warning; Settings → Open takes you back to that page.
 - [ ] **Last duration remembered.** Set 47 minutes, start, stop. Swipe the app away (or restart
       the phone) and reopen: the dial shows 47. A fresh install opens at 30.
+
+## Links from other apps
+
+- [ ] **Night link.** Export JSON from Sleep stats and copy one session's `id`. Run
+      `adb shell am start -a android.intent.action.VIEW -d "sleepwell://night/<id>"`: that
+      night's details open, and Back goes to Sleep stats. Works with SleepWell closed and open.
+- [ ] **Unknown night.** The same command with an id that isn't in the export opens Sleep stats.

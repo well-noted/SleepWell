@@ -260,12 +260,25 @@ object SleepMath {
         return sb.toString()
     }
 
-    /** Same data as [toCsv] as a JSON document, including the individual pickup times. */
+    /** Names the JSON export's layout for apps that read it. */
+    const val JSON_FORMAT = "sleepwell-sessions"
+
+    /** Raised only when a change would break an app reading the export; new fields don't count. */
+    const val JSON_VERSION = 1
+
+    /**
+     * Same data as [toCsv] as a JSON document, including the individual pickup times. Each
+     * session's `id` is [SleepSession.id], which a [NightLink] opens.
+     */
     fun toJson(sessions: List<SleepSession>, now: Long, zone: ZoneId): String {
-        val sb = StringBuilder("{\n  \"app\": \"SleepWell\",\n  \"sessions\": [")
+        val sb = StringBuilder("{\n  \"app\": \"SleepWell\",\n")
+            .append("  \"format\": \"").append(JSON_FORMAT).append("\",\n")
+            .append("  \"version\": ").append(JSON_VERSION).append(",\n")
+            .append("  \"sessions\": [")
         completed(sessions).forEachIndexed { i, s ->
             if (i > 0) sb.append(',')
             sb.append("\n    {")
+                .append("\"id\": ").append(s.id).append(", ")
                 .append("\"date\": \"").append(dayOf(s, now, zone)).append("\", ")
                 .append("\"fell_asleep\": \"").append(iso(s.startedAt, zone)).append("\", ")
                 .append("\"woke_up\": \"").append(iso(s.endedAt!!, zone)).append("\", ")

@@ -1,5 +1,6 @@
 package com.wellnoted.sleeptimer.ui
 
+import android.content.Intent
 import android.graphics.Color
 import android.media.AudioManager
 import android.os.Bundle
@@ -12,21 +13,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wellnoted.sleeptimer.data.SleepStore
 import com.wellnoted.sleeptimer.data.TimerStore
 import com.wellnoted.sleeptimer.overlay.AppVisibility
 import com.wellnoted.sleeptimer.theme.ColorMath
 import com.wellnoted.sleeptimer.service.SleepTimerService
 import com.wellnoted.sleeptimer.service.WakeAlarmService
+import com.wellnoted.sleeptimer.sleep.NightLink
 import com.wellnoted.sleeptimer.timer.TimerState
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
+    /** A `sleepwell://night/<id>` link from another app, waiting for [App] to open it. */
+    private val pendingLink = MutableStateFlow<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Only a fresh start: after rotation the screen the user navigated to is restored instead.
+        if (savedInstanceState == null) takeLink(intent)
         enableEdgeToEdge()
         setContent {
             val settings by TimerStore.get(this).settings.collectAsStateWithLifecycle()
@@ -40,7 +50,22 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            SleepWellTheme(palette) { App() }
+            SleepWellTheme(palette) { App(pendingLink) }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        takeLink(intent)
+    }
+
+    private fun takeLink(intent: Intent?) {
+        if (intent == null) return
+        // Reopening from Recents delivers the old intent again; that link has already been opened.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.action == Intent.ACTION_VIEW && intent.data?.scheme == NightLink.SCHEME) {
+            pendingLink.value = intent.dataString
         }
     }
 
@@ -79,11 +104,21 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun App() {
+private fun App(pendingLink: MutableStateFlow<String?>) {
     val context = LocalContext.current
     val store = TimerStore.get(context)
     val status = rememberSystemStatus()
     var screen by rememberSaveable { mutableStateOf("timer") }
+
+    // A night link opens that night, or the stats if the night is gone (deleted, or its start edited).
+    val link by pendingLink.collectAsStateWithLifecycle()
+    LaunchedEffect(link) {
+        val uri = link ?: return@LaunchedEffect
+        val id = NightLink.idFrom(uri)
+        val exists = id != null && SleepStore.get(context).sessions.value.any { it.id == id }
+        screen = if (exists) "night:$id" else "stats"
+        pendingLink.value = null
+    }
 
     // The lock switch turns itself on when the user comes back having granted the permission.
     LaunchedEffect(status.lockService) {
@@ -122,7 +157,10 @@ private fun App() {
         }
         screen.startsWith("night:") -> {
             BackHandler { screen = "stats" }
-            NightDetailScreen(sessionId = screen.removePrefix("night:").toLong(), onBack = { screen = "stats" })
+            // A link can swap one night for another, so an open edit or delete dialog must not carry over.
+            key(screen) {
+                NightDetailScreen(sessionId = screen.removePrefix("night:").toLong(), onBack = { screen = "stats" })
+            }
         }
         else -> TimerScreen(store = store, status = status, onOpenSettings = { screen = "settings" }, onOpenStats = { screen = "stats" })
     }
