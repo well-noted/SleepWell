@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -60,7 +61,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun takeLink(intent: Intent?) {
-        if (intent?.action == Intent.ACTION_VIEW && intent.data?.scheme == NightLink.SCHEME) {
+        if (intent == null) return
+        // Reopening from Recents delivers the old intent again; that link has already been opened.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.action == Intent.ACTION_VIEW && intent.data?.scheme == NightLink.SCHEME) {
             pendingLink.value = intent.dataString
         }
     }
@@ -153,7 +157,10 @@ private fun App(pendingLink: MutableStateFlow<String?>) {
         }
         screen.startsWith("night:") -> {
             BackHandler { screen = "stats" }
-            NightDetailScreen(sessionId = screen.removePrefix("night:").toLong(), onBack = { screen = "stats" })
+            // A link can swap one night for another, so an open edit or delete dialog must not carry over.
+            key(screen) {
+                NightDetailScreen(sessionId = screen.removePrefix("night:").toLong(), onBack = { screen = "stats" })
+            }
         }
         else -> TimerScreen(store = store, status = status, onOpenSettings = { screen = "settings" }, onOpenStats = { screen = "stats" })
     }
