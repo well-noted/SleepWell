@@ -103,4 +103,12 @@ class CharacterLogicTest {
         assertTrue(CharacterLogic.breathPeriodMs(CharacterAnim.ASLEEP)!! > CharacterLogic.breathPeriodMs(CharacterAnim.IDLE)!!)
         assertNull(CharacterLogic.breathPeriodMs(CharacterAnim.JUMP_ROPE))
     }
+
+    @Test
+    fun loopWrapsBackInOneStepAfterALongPause() {
+        assertEquals(0.5f, CharacterLogic.wrapLoop(6.5f, 6, 0), 0.001f)
+        assertEquals(3.5f, CharacterLogic.wrapLoop(30_003.5f, 6, 0), 0.001f)
+        // An intro before loopStart is not repeated.
+        assertEquals(2.5f, CharacterLogic.wrapLoop(30_006.5f, 6, 2), 0.001f)
+    }
 }
