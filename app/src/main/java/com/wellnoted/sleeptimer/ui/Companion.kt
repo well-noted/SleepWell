@@ -72,7 +72,14 @@ fun BoxScope.FloatingCompanion(store: TimerStore, settings: Settings, timer: Tim
     val celebrateUntil by SleepTracker.celebrateUntil.collectAsStateWithLifecycle()
 
     val sleeping = sessions.any { it.isOpen }
-    val (pack, baseAnim) = CompanionState.resolve(settings, timer, sleeping, ringing, celebrateUntil > now, now) ?: return
+    // Times itself: [now] only ticks while a timer runs, which is never the case just after waking. It compares
+    // wall-clock time repeatedly because one long delay would not count time the phone spent in deep sleep.
+    var celebrating by remember(celebrateUntil) { mutableStateOf(celebrateUntil > System.currentTimeMillis()) }
+    LaunchedEffect(celebrateUntil) {
+        while (System.currentTimeMillis() < celebrateUntil) delay(500)
+        celebrating = false
+    }
+    val (pack, baseAnim) = CompanionState.resolve(settings, timer, sleeping, ringing, celebrating, now) ?: return
 
     var reaction by remember { mutableStateOf<CharacterAnim?>(null) }
     var reactionKey by remember { mutableIntStateOf(0) }

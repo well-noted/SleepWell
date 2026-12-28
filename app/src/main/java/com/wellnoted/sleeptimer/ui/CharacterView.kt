@@ -102,7 +102,7 @@ fun CharacterView(
                 pos += dtMs * speed.coerceAtLeast(0.05f) / steps[idx].ms
                 if (pos >= steps.size) {
                     if (loop) {
-                        pos = loopStart + (pos - steps.size)
+                        pos = CharacterLogic.wrapLoop(pos, steps.size, loopStart)
                     } else {
                         pos = steps.size - 1f
                         done = true

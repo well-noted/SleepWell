@@ -92,6 +92,13 @@ object CharacterLogic {
         CharacterAnim.WAKE_GENTLE, CharacterAnim.ALARM_WAKE -> 320
     }
 
+    /**
+     * Where a looping animation is once [position] has run past its [size] images: back inside
+     * [loopStart] until [size], however many loops were missed (for example while the app was in the background).
+     */
+    fun wrapLoop(position: Float, size: Int, loopStart: Int): Float =
+        loopStart + (position - size) % (size - loopStart)
+
     /** Length of one breathing cycle for [anim], or null if it shouldn't breathe (it is already moving a lot). */
     fun breathPeriodMs(anim: CharacterAnim): Long? = when (anim) {
         CharacterAnim.IDLE -> 3600
