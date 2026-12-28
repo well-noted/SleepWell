@@ -27,6 +27,7 @@ import com.wellnoted.sleeptimer.service.SleepTimerService
 import com.wellnoted.sleeptimer.service.WakeAlarmService
 import com.wellnoted.sleeptimer.sleep.NightLink
 import com.wellnoted.sleeptimer.timer.TimerState
+import com.wellnoted.sleeptimer.update.Updater
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
@@ -82,6 +83,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         reconcile()
+        Updater.checkIfDue(this)
     }
 
     /** Fixes up state left behind if the process or the phone restarted while a timer was set. */
@@ -141,6 +143,7 @@ private fun App(pendingLink: MutableStateFlow<String?>) {
     }
 
     FirstRunSetup(store)
+    if (screen == "timer") UpdatePrompt(store)
 
     when {
         screen == "settings" -> {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SleepWell: a sleep timer with a little friend</title>
-<meta name="description" content="SleepWell is a free, ad-free sleep timer for Android. It fades your music or show out, pauses playback, locks the phone and wakes you gently, with a small companion who keeps you company. No account, no internet permission.">
+<meta name="description" content="SleepWell is a free, ad-free sleep timer for Android. It fades your music or show out, pauses playback, locks the phone and wakes you gently, with a small companion who keeps you company. No account, and no internet use unless you turn on updates.">
 <meta property="og:title" content="SleepWell: a sleep timer with a little friend">
 <meta property="og:description" content="Fall asleep to anything. SleepWell fades it out, stops it, locks your phone and wakes you gently. Free, open source, no ads.">
 <meta property="og:type" content="website">
@@ -39,7 +39,7 @@
     <div>
       <p class="eyebrow">Free sleep timer for Android</p>
       <h1>Fall asleep to <em>anything</em>. Wake up to something kind.</h1>
-      <p class="lead">Start a podcast, a playlist or a show. SleepWell fades the sound out, pauses it, locks your phone and, if you ask, wakes you gently in the morning. A small companion keeps you company the whole way. No ads, no account, and no internet permission at all.</p>
+      <p class="lead">Start a podcast, a playlist or a show. SleepWell fades the sound out, pauses it, locks your phone and, if you ask, wakes you gently in the morning. A small companion keeps you company the whole way. No ads, no account, and nothing goes online unless you turn on automatic updates.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/well-noted/SleepWell/releases/latest/download/SleepWell.apk">Download the APK</a>
         <a class="btn" href="#install">How to install</a>
@@ -139,8 +139,8 @@
 
       <article class="tile w2">
         <span class="tag">Private</span>
-        <h3>No internet. Really.</h3>
-        <p>No network permission, no analytics, no crash reporting, no account. Sleep history never leaves the phone.</p>
+        <h3>Offline by default.</h3>
+        <p>No analytics, no crash reporting, no account. The internet is used only for updates, if you turn them on. Sleep history never leaves the phone.</p>
       </article>
 
       <article class="tile w3 with-img tall">
@@ -233,9 +233,10 @@
           <tr><td>Battery optimisation</td><td>Lets SleepWell ask not to be put to sleep mid-timer.</td></tr>
           <tr><td>Display over other apps</td><td>Optional. Keeps the companion on screen.</td></tr>
           <tr><td>Full-screen intent, vibrate, boot</td><td>Shows the alarm screen, vibrates, and restores alarms after a restart.</td></tr>
+          <tr><td>Internet, install apps</td><td>Optional. Checks GitHub for updates and opens the installer.</td></tr>
           <tr><td>Accessibility service</td><td>Optional. Locks the screen and nothing else.</td></tr>
         </table>
-        <p>There is no internet permission.</p>
+        <p>Internet and install permissions are used only by automatic updates, which are off until you turn them on.</p>
       </details>
       <details>
         <summary>Build it yourself</summary>

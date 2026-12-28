@@ -6,7 +6,7 @@
 
 **Fall asleep to anything. Wake up to something kind.**
 
-A free, ad-free sleep timer for Android. It fades your music, podcast or show out, pauses playback and locks the phone, then wakes you with an alarm you chose. A small animated companion keeps you company. No account, no ads, and no internet permission.
+A free, ad-free sleep timer for Android. It fades your music, podcast or show out, pauses playback and locks the phone, then wakes you with an alarm you chose. A small animated companion keeps you company. No account, no ads, and no internet use unless you turn on automatic updates.
 
 [**Website**](https://well-noted.github.io/SleepWell/) · [**Download the APK**](https://github.com/well-noted/SleepWell/releases/latest/download/SleepWell.apk) · [Install guide](#install) · [Build from source](#option-2-build-it-yourself)
 
@@ -33,7 +33,8 @@ Plenty of sleep timers exist. Most are buried in ads, ask for the internet, or q
 - **Sleep tracking** (optional). After the timer ends, SleepWell records when you wake and counts phone pickups overnight. Charts show time asleep and your schedule; edit or add nights; export to Excel, CSV or JSON. It stays on the phone.
 - **A companion.** Six little characters (Pillo, Wispy, Puff, Hoot, Twinkle, Moony) that settle in with popcorn or headphones, grow drowsy as the timer ends, sleep, and celebrate when you wake. Optionally they stay on screen over other apps.
 - **Your colours.** Built-in themes (Midnight, Twilight, Lavender, Deep Ocean and more) or choose every colour with the wheel.
-- **No ads, no tracking, no internet.** SleepWell doesn't request network access, has no analytics or crash reporting, and needs no account.
+- **Automatic updates** (optional, off by default). Checks GitHub for a new release when you open the app, at most daily, downloads it and asks you to install.
+- **No ads, no tracking.** No analytics, no crash reporting, no account. The internet is used only for updates, and only if you turn them on.
 
 Requires Android 10 or newer. Made for, and used on, a Samsung Galaxy running One UI.
 
@@ -190,9 +191,11 @@ In the morning, an alarm (or a tap on your companion, or **I'm up** in the notif
 | Full-screen intent (`USE_FULL_SCREEN_INTENT`) | Shows the alarm screen when the phone is locked. |
 | Vibrate (`VIBRATE`) | Alarm vibration. |
 | Run at startup (`RECEIVE_BOOT_COMPLETED`) | Reschedules your alarms after a restart. |
+| Internet (`INTERNET`) | Only for automatic updates, if you turn them on. |
+| Install apps (`REQUEST_INSTALL_PACKAGES`) | Opens Android's installer for a downloaded update. You confirm each one. |
 | Accessibility service (optional) | Locks the screen when the timer ends. Nothing else. |
 
-SleepWell has no internet permission and sends nothing anywhere. Sleep history is stored in the app's private storage; deleting it in the app removes it.
+SleepWell sends none of your data anywhere. With automatic updates on, it contacts GitHub to check for and download new releases, so GitHub sees your IP address. Sleep history is stored in the app's private storage; deleting it in the app removes it.
 
 ## How it works
 

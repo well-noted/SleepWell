@@ -180,6 +180,10 @@ fun SettingsScreen(store: TimerStore, status: SystemStatus, onBack: () -> Unit, 
 
             Divider()
 
+            UpdateSection(store, settings)
+
+            Divider()
+
             AdvancedSection(settings)
             Spacer(Modifier.height(24.dp))
         }

@@ -223,4 +223,18 @@
     <!-- Accessibility service -->
     <string name="lock_service_label">SleepWell Lock</string>
     <string name="lock_service_description">Locks the screen when your SleepWell timer ends, the same as pressing the power button. It doesn\'t read the screen, watch what you do, or collect anything.</string>
+
+    <!-- Updates -->
+    <string name="updates_title">Automatic updates</string>
+    <string name="updates_subtitle">Check GitHub daily when you open the app and download new versions. This is the only thing SleepWell uses the internet for.</string>
+    <string name="updates_checking">Checking…</string>
+    <string name="updates_none">You have the latest version.</string>
+    <string name="updates_downloading">Downloading the update…</string>
+    <string name="updates_ready">SleepWell %1$s is ready</string>
+    <string name="updates_failed">Couldn\'t check for updates. Try again later.</string>
+    <string name="updates_check_now">Check now</string>
+    <string name="updates_install">Install</string>
+    <string name="updates_later">Later</string>
+    <string name="updates_prompt">Android will ask you to confirm. Your settings, alarms and sleep history are kept.</string>
+    <string name="updates_wait">You can install it once the timer and sleep tracking have finished.</string>
 </resources>

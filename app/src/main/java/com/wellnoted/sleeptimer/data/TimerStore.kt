@@ -42,6 +42,8 @@ data class Settings(
     val wakeMode: WakeMode = WakeMode.SOUND_AND_VIBRATE,
     /** How loud the alarm is, as a percentage of the alarm stream (applied for the duration of the ring). */
     val wakeVolumePercent: Int = WakeAlarmMath.DEFAULT_VOLUME_PERCENT,
+    /** Check GitHub for new versions; the only thing that uses the network, so off until turned on. */
+    val updatesEnabled: Boolean = false,
 ) {
     val fadeMs: Long get() = if (fadeEnabled) fadeSeconds * 1000L else 0L
 
@@ -111,9 +113,20 @@ class TimerStore private constructor(context: Context) {
             if (s.wakeToneUri != null) putString(KEY_WAKE_TONE, s.wakeToneUri) else remove(KEY_WAKE_TONE)
             putString(KEY_WAKE_MODE, s.wakeMode.name)
             putInt(KEY_WAKE_VOLUME, s.wakeVolumePercent)
+            putBoolean(KEY_UPDATES_ENABLED, s.updatesEnabled)
         }
         _settings.value = s
     }
+
+    /** When GitHub was last successfully asked for a new version. */
+    var lastUpdateCheck: Long
+        get() = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
+        set(value) = prefs.edit { putLong(KEY_LAST_UPDATE_CHECK, value) }
+
+    /** A newer release was found and hasn't been installed yet. */
+    var updateAvailable: Boolean
+        get() = prefs.getBoolean(KEY_UPDATE_AVAILABLE, false)
+        set(value) = prefs.edit { putBoolean(KEY_UPDATE_AVAILABLE, value) }
 
     /** Alarm-stream volume from before the wake-up alarm raised it, or -1 when there is nothing to restore. */
     var preAlarmVolume: Int
@@ -171,6 +184,7 @@ class TimerStore private constructor(context: Context) {
         wakeMode = WakeMode.entries.firstOrNull { it.name == prefs.getString(KEY_WAKE_MODE, null) } ?: WakeMode.SOUND_AND_VIBRATE,
         wakeVolumePercent = prefs.getInt(KEY_WAKE_VOLUME, WakeAlarmMath.DEFAULT_VOLUME_PERCENT)
             .coerceIn(WakeAlarmMath.MIN_VOLUME_PERCENT, WakeAlarmMath.MAX_VOLUME_PERCENT),
+        updatesEnabled = prefs.getBoolean(KEY_UPDATES_ENABLED, false),
     )
 
     companion object {
@@ -202,6 +216,9 @@ class TimerStore private constructor(context: Context) {
         private const val KEY_ASKED_NOTIFICATIONS = "asked_notifications"
         private const val KEY_LOCK_PENDING = "lock_enable_pending"
         private const val KEY_SETUP_STEP = "setup_step"
+        private const val KEY_UPDATES_ENABLED = "updates_enabled"
+        private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
+        private const val KEY_UPDATE_AVAILABLE = "update_available"
 
         @Volatile
         private var instance: TimerStore? = null
